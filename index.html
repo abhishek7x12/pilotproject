@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; worker-src 'self'; img-src 'self' data: blob:; connect-src https://api.open-meteo.com https://air-quality-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.bigdatacloud.net https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Simple Panchang</title>
+<meta name="description" content="आपके स्थान के अनुसार सटीक दैनिक पंचांग: तिथि, नक्षत्र, चौघड़िया, होरा, मुहूर्त और व्रत-त्योहार।">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Simple Panchang">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:url" content="https://samajsneh.com/sp/">
+<meta property="og:title" content="Simple Panchang · सटीक दैनिक पंचांग">
+<meta property="og:description" content="आपके स्थान के अनुसार तिथि, नक्षत्र, चौघड़िया, होरा, मुहूर्त और व्रत-त्योहार।">
+<meta property="og:image" content="https://samajsneh.com/sp/assets/images/og-image.jpg">
+<meta property="og:image:secure_url" content="https://samajsneh.com/sp/assets/images/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Simple Panchang">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Simple Panchang · सटीक दैनिक पंचांग">
+<meta name="twitter:description" content="आपके स्थान के अनुसार तिथि, नक्षत्र, चौघड़िया, होरा, मुहूर्त और व्रत-त्योहार।">
+<meta name="twitter:image" content="https://samajsneh.com/sp/assets/images/og-image.jpg">
+<link rel="icon" href="assets/images/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1D1C50">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Panchang">
+<link rel="preload" href="assets/fonts/hind-devanagari-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css?v=20261217p">
+<link rel="stylesheet" href="assets/base.css?v=20261217w">
+<link rel="stylesheet" href="assets/pages.css?v=20261218e">
+<script>try{var n=navigator;if((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))document.documentElement.classList.add('lite');}catch(e){}</script>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo" onclick="showPanchang()">
+    <div class="mandala">
+      <img src="assets/images/favicon.png" alt="Simple Panchang" class="header-app-icon">
+    </div>
+    <div class="header-logo-text">
+      <span class="samaj">Simple Panchang</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="header-icon-btn header-voice-btn" id="header-voice-btn" onclick="vsOpen()" aria-label="पंचांग में खोजें">
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.55-4.55"/></svg>
+    </button>
+    <button type="button" class="header-icon-btn header-settings-btn" id="header-settings-btn" onclick="toggleSettings()" aria-label="मेनू" aria-haspopup="true" aria-expanded="false" aria-controls="settings-menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+    </button>
+    <div class="settings-menu" id="settings-menu">
+      <button type="button" class="settings-item settings-profile" id="settings-profile" onclick="openProfilePage()">
+        <span class="header-avatar" id="header-avatar" aria-hidden="true">
+          <img id="header-avatar-img" class="header-avatar-img" alt="" style="display:none;">
+          <svg id="header-avatar-svg" viewBox="0 0 24 24" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </span>
+        <span class="settings-profile-text">
+          <span class="settings-profile-name" id="settings-profile-name">प्रोफ़ाइल जोड़ें</span>
+          <span class="settings-profile-sub" id="settings-profile-sub">नाम, फ़ोटो और जन्म विवरण</span>
+        </span>
+      </button>
+      <button type="button" class="settings-item settings-install" id="settings-install" onclick="closeSettings();spInstallApp()" hidden>
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M5 17v1.5A2.5 2.5 0 007.5 21h9a2.5 2.5 0 002.5-2.5V17"/></svg>
+        ऐप इंस्टॉल करें
+      </button>
+      <button class="settings-item" onclick="closeSettings();showAccountSettings()">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        Account Settings
+      </button>
+      <button class="settings-item" onclick="closeSettings();showAppSettings()">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        App Settings
+      </button>
+      <button class="settings-item" onclick="closeSettings();showContactUs()">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        Contact Us
+      </button>
+      <button class="settings-item" onclick="closeSettings();showAbout()">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        About Us
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="pages">
+  <div class="about-page" id="page-panchang" style="display:block;" lang="hi">
+    <div class="about-body">
+      <div id="pch-gps-loading" style="display:none; padding:14px 2px; font-size:13px; color:var(--ink-soft); align-items:center; gap:8px;">
+        📍 आपका स्थान पता किया जा रहा है…
+      </div>
+
+      <div class="about-section pch-off" id="pch-offline" hidden>
+        <div class="about-card pch-off-card" id="pch-off-card">
+          <div class="pch-off-visual" aria-hidden="true">
+          </div>
+          <div class="pch-off-title">इंटरनेट कनेक्शन उपलब्ध नहीं है</div>
+          <p class="pch-off-text">सटीक पंचांग बनाने के लिए आपके स्थान के सूर्योदय-सूर्यास्त व चंद्रोदय के समय और खगोलीय गणनाओं का डेटा इंटरनेट से सिंक करना आवश्यक है।</p>
+          <p class="pch-off-text">कृपया अपना <strong>Mobile Data</strong> या <strong>Wi-Fi</strong> चालू करें, फिर नीचे दिया बटन दबाएँ।</p>
+          <ol class="pch-off-steps" id="pch-off-steps" hidden>
+            <li data-step="net">इंटरनेट कनेक्शन</li>
+            <li data-step="server">पंचांग सर्वर</li>
+            <li data-step="sync">सूर्य-चंद्र डेटा सिंक</li>
+            <li data-step="verify">डेटा की पुष्टि</li>
+          </ol>
+          <div class="pch-off-status" id="pch-off-status" role="status" aria-live="polite"></div>
+          <div class="pchb-bar pch-off-bar" aria-hidden="true"><i></i></div>
+          <button type="button" class="lm-ok pch-off-btn" id="pch-off-btn" onclick="pchNetRetry()">इंटरनेट कनेक्शन चालू कर दिया</button>
+          <div class="pch-off-auto">इंटरनेट मिलते ही पंचांग अपने-आप लोड हो जाएगा।</div>
+        </div>
+      </div>
+
+      <div class="about-section" id="pch-location-section" style="display:none;" onclick="if(event.target===this &amp;&amp; this.classList.contains('is-popup'))pchCloseLocationPopup()">
+        <div class="pch-loc-sheet" role="dialog" aria-modal="true" aria-labelledby="lm-title">
+        <div class="pch-loc-head">
+          <div class="about-section-title" id="lm-title">स्थान, दिनांक व समय</div>
+        </div>
+        <div class="about-card lm-card" id="pch-location-card">
+
+          <div class="lm-sec lm-sec-hide-inline" id="lm-sec-date">
+            <div class="lm-head"><span class="lm-ico" aria-hidden="true">📅</span><span class="lm-label">दिनांक</span><span class="lm-val" id="lm-date-val">—</span></div>
+            <div class="lm-row lm-row-date">
+              <button type="button" class="lm-btn" id="lm-today" aria-pressed="false" onclick="lmPickToday()">आज</button>
+              <span class="lm-or">or</span>
+              <input type="date" id="lm-date" class="lm-input" aria-label="दिनांक चुनें">
+            </div>
+          </div>
+
+          <div class="lm-sec lm-sec-hide-inline" id="lm-sec-time">
+            <div class="lm-head"><span class="lm-ico" aria-hidden="true">🕐</span><span class="lm-label">समय</span><span class="lm-val" id="lm-time-val">—</span></div>
+            <div class="lm-row lm-row-time">
+              <div class="lm-quick">
+                <button type="button" class="lm-btn" id="lm-now" aria-pressed="false" onclick="lmPickNow()"><span class="lm-live-dot" aria-hidden="true"></span><span>अभी</span></button>
+                <span class="lm-or">or</span>
+                <button type="button" class="lm-btn lm-btn-withico" id="lm-sunrise" aria-pressed="false" onclick="lmPickSunrise()">
+                  <svg class="lm-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 5v4M12 5l-2 2M12 5l2 2"/><path d="M4.6 12.2l1.6 1.2M19.4 12.2l-1.6 1.2"/></svg>
+                  <span>सूर्योदय</span>
+                </button>
+              </div>
+              <span class="lm-or">or</span>
+              <input type="time" id="lm-time" class="lm-input" aria-label="समय चुनें">
+            </div>
+          </div>
+
+          <div class="lm-sec" id="lm-sec-loc">
+            <div class="lm-head"><span class="lm-ico" aria-hidden="true">📍</span><span class="lm-label">स्थान</span><span class="lm-val" id="lm-loc-val">—</span></div>
+            <div class="lm-loc-row">
+              <button type="button" class="lm-btn lm-btn-withico lm-gps" id="lm-gps" aria-pressed="false" onclick="lmUseGPS()">
+                <svg class="lm-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10.5" r="2.4"/></svg>
+                <span id="lm-gps-text">GPS</span>
+              </button>
+              <span class="lm-or">or</span>
+              <div class="lm-search" id="lm-search">
+                <svg class="lm-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+                <input type="text" id="lm-search-input" placeholder="शहर / कस्बा खोजें" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="lm-results" aria-label="स्थान खोजें">
+                <span class="lm-search-tick" aria-hidden="true">✓</span>
+              </div>
+            </div>
+            <div class="lm-consent" id="lm-consent" aria-hidden="true" inert>
+              <div class="lm-consent-inner">
+                <label class="lm-consent-box" for="lm-consent-check">
+                  <input type="checkbox" id="lm-consent-check">
+                  <span class="lm-consent-tick" aria-hidden="true"></span>
+                  <span class="lm-consent-text">मैं सटीक पंचांग के लिए अपनी Current GPS Location के उपयोग की अनुमति <span data-g-m="देता" data-g-f="देती">देता/देती</span> हूँ।</span>
+                </label>
+              </div>
+            </div>
+            <ul class="lm-results" id="lm-results" role="listbox" hidden></ul>
+            <div class="lm-status" id="pch-location-status" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="lm-actions">
+            <button type="button" class="lm-ok" id="lm-ok" onclick="lmConfirm()">OK</button>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div id="pch-content" style="display:none;">
+
+        <div class="about-section">
+          <div class="about-card pch-glance">
+            <div class="pch-glance-when" id="pch-glance-when">
+              <span class="pch-glance-date" id="pch-glance-date"></span>
+              <button type="button" class="sec-more-btn sec-more-btn--indigo pch-glance-more" onclick="showFullPanchang()">संपूर्ण पंचांग देखें <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+            </div>
+            <div class="pch-glance-tithi">
+              <div class="pch-glance-kicker">
+                <span><span id="pch-purnimant-masa"></span> · <span id="pch-paksha"></span></span>
+                <span class="pch-glance-samvat">विक्रम संवत <span id="pch-glance-samvat"></span></span>
+              </div>
+              <div class="pch-glance-line pch-glance-line--tithi">
+                <div class="pch-glance-tithi-name" id="pch-tithi"></div>
+                <span class="pch-glance-tak" id="pch-glance-tithi-tak"></span>
+              </div>
+            </div>
+            <div class="pch-glance-sep" aria-hidden="true"></div>
+            <div class="pch-glance-3" id="pch-panchang-grid">
+              <div class="pch-item"><div class="pch-label">नक्षत्र</div><div class="pch-value" id="pch-nakshatra"></div></div>
+              <div class="pch-item" id="pch-panchak-item"><div class="pch-label">पंचक</div><div class="pch-value" id="pch-panchak"></div></div>
+              <div class="pch-item" id="pch-vinchudo-item"><div class="pch-label">विंचुडो</div><div class="pch-value" id="pch-vinchudo"></div></div>
+            </div>
+            <div class="pch-glance-sep" aria-hidden="true"></div>
+            <div class="pch-glance-now" id="pch-glance-now" aria-live="polite"></div>
+          </div>
+          <div class="sp-share-row">
+            <button type="button" class="sp-wa-btn" onclick="spShareWhatsApp()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+              <span>WhatsApp पर शेयर करें</span>
+            </button>
+            <button type="button" class="sp-copy-btn" onclick="spShareCopy()" aria-label="पंचांग मैसेज कॉपी करें" title="मैसेज कॉपी करें">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            </button>
+          </div>
+          <div class="sp-share-note" id="sp-share-note" role="status" aria-live="polite"></div>
+        </div>
+
+      <div id="pch-cal-block">
+        <div class="about-section">
+          <div class="about-card pch-cal-card" id="pch-cal-card">
+            <div class="pch-cal-head">
+              <button type="button" class="pch-cal-nav" id="pch-cal-prev" onclick="spSwipeGo('cal', -1)" aria-label="पिछला महीना"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6L9 12l6 6"/></svg></button>
+              <div class="pch-cal-title">
+                <div class="pch-cal-month" id="pch-cal-month"></div>
+                <div class="pch-cal-sub" id="pch-cal-sub"></div>
+              </div>
+              <button type="button" class="pch-cal-nav" id="pch-cal-next" onclick="spSwipeGo('cal', 1)" aria-label="अगला महीना"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+            <div class="pch-cal-dow" id="pch-cal-dow"></div>
+            <div class="pch-cal-grid is-detailed" id="pch-cal-grid"></div>
+          </div>
+        </div>
+      </div>
+
+        <div class="about-section" style="margin-top:10px;">
+          <div class="about-card pch-gt">
+            <div class="pch-gt-row">
+              <div class="pch-gt-sec pch-gt-sec--loc">
+                <span class="pch-gt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10.5" r="2.3"/></svg></span>
+                <div class="pch-gt-val pch-gt-placeval"><span class="pch-gt-placename" id="pch-cal-loc"></span></div>
+              </div>
+              <span class="pch-gt-sep" aria-hidden="true"></span>
+              <div class="pch-gt-sec pch-gt-sec--change">
+                <button type="button" class="pch-gt-change" id="pch-badle-btn" onclick="pchOpenLocationSelector()">Change <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+              </div>
+            </div>
+            <div class="pch-gt-note" id="pch-cal-time-note"></div>
+          </div>
+        </div>
+
+        <div class="about-section">
+          <div class="about-section-title">सूर्य-चंद्र समय</div>
+          <div class="pch-sunmoon-tiles">
+            <div class="pch-sunmoon-tile">
+              <div class="pch-sunmoon-icon pch-sunmoon-icon--svg" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="6.5" fill="#F3C969" stroke="#C79A45" stroke-width="1.6"/><g stroke="#C79A45" stroke-width="2" stroke-linecap="round"><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M6.8 25.2l2.1-2.1M23.1 8.9l2.1-2.1"/></g></svg></div>
+              <div class="pch-sunmoon-label">सूर्योदय</div>
+              <div class="pch-sunmoon-time" id="pch-sunrise-summary"></div>
+            </div>
+            <div class="pch-sunmoon-tile">
+              <div class="pch-sunmoon-icon pch-sunmoon-icon--svg" aria-hidden="true"><svg viewBox="0 0 32 32"><g transform="translate(3 1.5)"><path d="M7 19a8 8 0 0 1 16 0z" fill="#F3C969" stroke="#C79A45" stroke-width="1.6"/><g stroke="#C79A45" stroke-width="2" stroke-linecap="round"><path d="M15 5v2.4M6.5 9.3l1.6 1.6M23.5 9.3l-1.6 1.6M2.8 15h2.3"/></g><path d="M2 19h24" stroke="#3F6FB5" stroke-width="2" stroke-linecap="round"/><path d="M4 23.5c1.8 0 1.8-1.3 3.6-1.3s1.8 1.3 3.6 1.3 1.8-1.3 3.6-1.3 1.8 1.3 3.6 1.3 1.8-1.3 3.6-1.3" fill="none" stroke="#7FA3D9" stroke-width="1.8" stroke-linecap="round"/></g></svg></div>
+              <div class="pch-sunmoon-label">सूर्यास्त</div>
+              <div class="pch-sunmoon-time" id="pch-sunset-summary"></div>
+            </div>
+            <button type="button" class="pch-sunmoon-tile pch-sunmoon-tile--moon" onclick="showMoonFull()" aria-describedby="pch-moonrise-summary">
+              <svg class="pch-sunmoon-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <div class="pch-sunmoon-icon pch-sunmoon-icon--moonphase"><span class="pch-moon-emoji" id="pch-moon-emoji" role="img" aria-label="चंद्रमा">🌙</span></div>
+              <div class="pch-sunmoon-label">चंद्र दर्शन</div>
+              <div class="pch-sunmoon-time" id="pch-moonrise-summary"></div>
+            </button>
+          </div>
+        </div>
+
+        <div class="about-section">
+          <div class="about-section-head">
+            <div class="about-section-title"><span id="pch-chogh-title">चौघड़िया</span></div>
+            <button type="button" class="sec-more-btn sec-more-btn--indigo" onclick="showChoghadiyaFull()">संपूर्ण चौघड़िया देखें <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="about-card">
+            <div id="pch-choghadiya-list"></div>
+          </div>
+        </div>
+
+        <div class="about-section">
+          <div class="about-section-title">काल</div>
+          <div class="about-card">
+            <div class="pch-grid" id="pch-muhurt-grid"></div>
+          </div>
+        </div>
+
+        <div class="about-section">
+          <div class="about-section-head">
+            <div class="about-section-title">व्रत-त्योहार</div>
+            <button type="button" class="sec-more-btn sec-more-btn--saffron" onclick="showVratTyoharFull()">सभी व्रत-त्योहार देखें <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="about-card">
+            <div id="pch-vrat-list">
+              <div style="padding:10px 2px; color:var(--ink-soft); font-size:13px;">लोड हो रहा है…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-section" id="pch-muhurt-dates-section" style="display:none;">
+          <div class="about-section-head">
+            <div class="about-section-title">मुहूर्त</div>
+            <div class="pch-mdate-nav">
+              <button type="button" class="pch-cal-nav pch-mdate-navbtn" id="pch-muhurt-prev" onclick="spSwipeGo('muhurt', -1)" aria-label="पिछला महीना"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6L9 12l6 6"/></svg></button>
+              <span class="pch-mdate-month" id="pch-muhurt-dates-month"></span>
+              <button type="button" class="pch-cal-nav pch-mdate-navbtn" id="pch-muhurt-next" onclick="spSwipeGo('muhurt', 1)" aria-label="अगला महीना"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <div class="about-card" id="pch-muhurt-card">
+            <div id="pch-muhurt-dates-list"></div>
+          </div>
+        </div>
+
+        <div class="about-section">
+          <div class="about-section-head">
+            <div class="about-section-title">सार्वजनिक अवकाश</div>
+            <button type="button" class="sec-more-btn sec-more-btn--green" onclick="showHolidaysFull()">सभी अवकाश देखें <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="about-card">
+            <div id="pch-holiday-list">
+              <div style="padding:10px 2px; color:var(--ink-soft); font-size:13px;">लोड हो रहा है…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-section">
+          <div class="about-section-head">
+            <div class="about-section-title">होरा</div>
+            <button type="button" class="sec-more-btn sec-more-btn--indigo" onclick="showHoraFull()">संपूर्ण होरा देखें <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="about-card pch-hora-card">
+            <div id="pch-hora-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-footer" data-footer="plain"></div>
+
+    </div>
+  </div>
+
+  <div class="about-page" id="page-vrattyohar" style="display:none;" lang="hi">
+    <div class="about-banner ab-themed">
+      <div class="ab-art" aria-hidden="true"></div>
+      <button class="profile-back" onclick="spCloseDetail()" aria-label="वापस जाएँ">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="ab-title">व्रत-त्योहार</div>
+    </div>
+    <div class="about-body">
+      <div class="about-section">
+        <div class="pch-cal-head chogh-date-nav vrat-month-nav">
+          <button type="button" class="pch-cal-nav pch-mdate-navbtn" id="vrat-month-prev" onclick="spSwipeGo('vrat', -1)" aria-label="पिछला महीना"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6L9 12l6 6"/></svg></button>
+          <span class="pch-mdate-month chogh-date-label" id="vrat-month-title"></span>
+          <button type="button" class="pch-cal-nav pch-mdate-navbtn" id="vrat-month-next" onclick="spSwipeGo('vrat', 1)" aria-label="अगला महीना"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="sp-swipe-clip" id="vrat-swipe">
+        <div class="about-card" id="vrat-full-list">
+          <div style="padding:10px 2px; color:var(--ink-soft); font-size:13px;">लोड हो रहा है…</div>
+        </div>
+        </div>
+      </div>
+      <div class="about-footer" data-footer="plain"></div>
+    </div>
+  </div>
+
+  <div class="about-page" id="page-holidays" style="display:none;" lang="hi">
+    <div class="about-banner ab-themed">
+      <div class="ab-art" aria-hidden="true"></div>
+      <button class="profile-back" onclick="spCloseDetail()" aria-label="वापस जाएँ">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="ab-title">सार्वजनिक अवकाश</div>
+    </div>
+    <div class="about-body">
+      <div class="about-section">
+        <div class="pch-cal-head chogh-date-nav hol-month-nav">
+          <button type="button" class="pch-cal-nav pch-mdate-navbtn" id="hol-month-prev" onclick="spSwipeGo('hol', -1)" aria-label="पिछला महीना"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6L9 12l6 6"/></svg></button>
+          <span class="pch-mdate-month chogh-date-label" id="hol-month-title"></span>
+          <button type="button" class="pch-cal-nav pch-mdate-navbtn" id="hol-month-next" onclick="spSwipeGo('hol', 1)" aria-label="अगला महीना"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="hol-filter-row" id="hol-filter-row"></div>
+        <div class="sp-swipe-clip" id="hol-swipe">
+        <div class="about-card" id="hol-full-list">
+          <div style="padding:10px 2px; color:var(--ink-soft); font-size:13px;">लोड हो रहा है…</div>
+        </div>
+        </div>
+        <div class="hol-scope-note" id="hol-scope-note" role="note" hidden></div>
+      </div>
+      <div class="about-footer" data-footer="plain"></div>
+    </div>
+  </div>
+
+  <div class="about-page" id="page-fullpanchang" style="display:none;" lang="hi">
+    <div class="about-banner ab-themed">
+      <div class="ab-art" aria-hidden="true"></div>
+      <button class="profile-back" onclick="spCloseDetail()" aria-label="वापस जाएँ">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="ab-title">हिंदू पंचांग</div>
+      <div class="ab-sub">पंचांग हिंदू कैलेंडर है। इससे तिथि, वार, नक्षत्र, योग, करण, शुभ-अशुभ समय और व्रत-त्योहारों की जानकारी मिलती है।</div>
+    </div>
+    <div class="about-body" id="fullpch-body">
+      <div class="about-section">
+        <div class="about-card">
+            <div class="pch-grid" id="fpch-panchang-grid">
+              <div class="pch-item pch-tap" data-eld="samvat" role="button" tabindex="0" aria-label="विक्रम संवत — विस्तृत समय-रेखा देखें"><div class="pch-label">विक्रम संवत</div><div class="pch-value" id="fpch-tatva-samvat"></div></div>
+              <div class="pch-item pch-tap" data-eld="masa" role="button" tabindex="0" aria-label="पूर्णिमांत मास — विस्तृत समय-रेखा देखें"><div class="pch-label">पूर्णिमांत मास</div><div class="pch-value" id="fpch-purnimant-masa"></div></div>
+              <div class="pch-item pch-tap" data-eld="paksha" role="button" tabindex="0" aria-label="पक्ष — विस्तृत समय-रेखा देखें"><div class="pch-label">पक्ष</div><div class="pch-value" id="fpch-paksha"></div></div>
+              <div class="pch-item pch-tap" data-eld="tithi" role="button" tabindex="0" aria-label="तिथि — विस्तृत समय-रेखा देखें"><div class="pch-label">तिथि</div><div class="pch-value" id="fpch-tithi"></div></div>
+              <div class="pch-item pch-tap" data-eld="ayan" role="button" tabindex="0" aria-label="अयन — विस्तृत समय-रेखा देखें"><div class="pch-label">अयन</div><div class="pch-value" id="fpch-ayan"></div></div>
+              <div class="pch-item pch-tap" data-eld="ritu" role="button" tabindex="0" aria-label="ऋतु — विस्तृत समय-रेखा देखें"><div class="pch-label">ऋतु</div><div class="pch-value" id="fpch-ritu"></div></div>
+              <div class="pch-item pch-tap" data-eld="nakshatra" role="button" tabindex="0" aria-label="नक्षत्र — विस्तृत समय-रेखा देखें"><div class="pch-label">नक्षत्र</div><div class="pch-value" id="fpch-nakshatra"></div></div>
+              <div class="pch-item pch-tap" data-eld="yoga" role="button" tabindex="0" aria-label="योग — विस्तृत समय-रेखा देखें"><div class="pch-label">योग</div><div class="pch-value" id="fpch-yoga"></div></div>
+              <div class="pch-item pch-tap" data-eld="karana" role="button" tabindex="0" aria-label="करण — विस्तृत समय-रेखा देखें"><div class="pch-label">करण</div><div class="pch-value" id="fpch-karana"></div></div>
+              <div class="pch-item pch-bad"><div class="pch-label">दिशा शूल</div><div class="pch-value" id="fpch-disha-shool"></div></div>
+              <div class="pch-item pch-tap" id="fpch-panchak-item" data-eld="panchak" role="button" tabindex="0" aria-label="पंचक — विस्तृत समय-रेखा देखें"><div class="pch-label">पंचक</div><div class="pch-value" id="fpch-panchak"></div></div>
+              <div class="pch-item pch-tap" id="fpch-vinchudo-item" data-eld="vinchudo" role="button" tabindex="0" aria-label="विंचुडो — विस्तृत समय-रेखा देखें"><div class="pch-label">विंचुडो</div><div class="pch-value" id="fpch-vinchudo"></div></div>
+              <div class="pch-item pch-tap" data-eld="chandra" role="button" tabindex="0" aria-label="चंद्र राशि — विस्तृत समय-रेखा देखें"><div class="pch-label">चंद्र राशि</div><div class="pch-value" id="fpch-chandra-rashi"></div></div>
+              <div class="pch-item pch-tap" data-eld="surya" role="button" tabindex="0" aria-label="सूर्य राशि — विस्तृत समय-रेखा देखें"><div class="pch-label">सूर्य राशि</div><div class="pch-value" id="fpch-surya-rashi"></div></div>
+              <div class="pch-item pch-tap" data-eld="chandrabal" role="button" tabindex="0" aria-label="चंद्रबल — विस्तृत समय-रेखा देखें"><div class="pch-label">चंद्रबल</div><div class="pch-value" id="fpch-chandrabalam"></div></div>
+              <div class="pch-item pch-tap" data-eld="tarabal" role="button" tabindex="0" aria-label="ताराबल — विस्तृत समय-रेखा देखें"><div class="pch-label">ताराबल</div><div class="pch-value" id="fpch-tarabalam"></div></div>
+              <div class="pch-item"><div class="pch-label">शक संवत</div><div class="pch-value" id="fpch-shaka-samvat"></div></div>
+              <div class="pch-item"><div class="pch-label">कलियुग</div><div class="pch-value" id="fpch-kali-samvat"></div></div>
+              <div class="pch-item"><div class="pch-label">वीर निर्वाण संवत</div><div class="pch-value" id="fpch-veer-samvat"></div></div>
+              <div class="pch-item"><div class="pch-label">बुद्ध संवत</div><div class="pch-value" id="fpch-buddha-samvat"></div></div>
+            </div>
+        </div>
+        <div class="eld-note">Note: पंचांग की गणना आपके द्वारा चुने गए स्थान, समय व दिनांक के आधार पर की गई है।</div>
+      </div>
+      <div class="about-footer" data-footer="plain"></div>
+    </div>
+  </div>
+
+  <div class="about-page" id="page-choghadiya" style="display:none;" lang="hi">
+    <div class="about-banner ab-themed">
+      <div class="ab-art" aria-hidden="true"></div>
+      <button class="profile-back" onclick="spCloseDetail()" aria-label="वापस जाएँ">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="ab-title">चौघड़िया</div>
+    </div>
+    <div class="about-body">
+      <div class="chogh-date-nav">
+        <button type="button" class="pch-cal-nav pch-mdate-navbtn" id="chogh-date-prev" onclick="spSwipeGo('chogh', -1)" aria-label="पिछली तारीख"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6L9 12l6 6"/></svg></button>
+        <span class="pch-mdate-month chogh-date-label" id="chogh-date-label"></span>
+        <button type="button" class="pch-cal-nav pch-mdate-navbtn" id="chogh-date-next" onclick="spSwipeGo('chogh', 1)" aria-label="अगली तारीख"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="sp-swipe-clip" id="chogh-swipe"><div class="sp-swipe-slide" id="chogh-swipe-slide">
+      <div class="about-section" id="chogh-full-prev-section" style="display:none;">
+        <div class="about-section-head"><div class="about-section-title">पिछली रात्रि का चौघड़िया (आज के सूर्योदय तक)</div><span class="chogh-card-date" id="chogh-card-date-prev"></span></div>
+        <div class="about-card" id="chogh-full-prev"></div>
+      </div>
+      <div class="about-section">
+        <div class="about-section-head"><div class="about-section-title">दिन का चौघड़िया</div><span class="chogh-card-date" id="chogh-card-date-day"></span></div>
+        <div class="about-card" id="chogh-full-day"></div>
+      </div>
+      <div class="about-section">
+        <div class="about-section-head"><div class="about-section-title">रात्रि का चौघड़िया</div><span class="chogh-card-date" id="chogh-card-date-night"></span></div>
+        <div class="about-card" id="chogh-full-night"></div>
+      </div>
+      </div></div>
+
+      <div class="about-section chogh-info hacc">
+        <button type="button" class="hacc-head" id="hacc-head-c1" aria-expanded="false" aria-controls="hacc-body-c1" onclick="spAccToggle(this)">
+          <span class="about-section-title">चौघड़िया क्या होता है?</span>
+          <svg class="hacc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="hacc-body" id="hacc-body-c1" role="region" aria-labelledby="hacc-head-c1" inert>
+          <div class="hacc-inner">
+  <div class="about-card">
+          <p><strong>चौघड़िया</strong> हिंदू पंचांग में शुभ-अशुभ समय देखने की एक सरल और लोकप्रिय पद्धति है। इसे <strong>चौघड़िया मुहूर्त</strong> भी कहा जाता है। इसमें दिन और रात को आठ-आठ भागों में बाँटा जाता है, और प्रत्येक भाग का अपना एक नाम व स्वभाव माना जाता है।</p>
+          <p>चौघड़िया के कुल सात प्रकार हैं। आठ खंडों में सात नाम होने से एक नाम दोहराया जाता है, और क्रम वार के अनुसार बदलता रहता है।</p>
+          <p class="chogh-info-sub">शुभ चौघड़िया</p>
+          <ul class="chogh-info-list">
+            <li><strong>अमृत:</strong> सबसे उत्तम माना जाता है; लगभग सभी शुभ कार्यों के लिए अनुकूल।</li>
+            <li><strong>शुभ:</strong> पूजा-पाठ, मांगलिक और धार्मिक कार्यों के लिए श्रेष्ठ।</li>
+            <li><strong>लाभ:</strong> व्यापार, लेन-देन और विद्यारंभ जैसे कार्यों के लिए अनुकूल।</li>
+          </ul>
+          <p class="chogh-info-sub">सामान्य चौघड़िया</p>
+          <ul class="chogh-info-list">
+            <li><strong>चर:</strong> चलायमान स्वभाव; यात्रा और गतिशील कार्यों के लिए ठीक माना जाता है।</li>
+          </ul>
+          <p class="chogh-info-sub">अशुभ चौघड़िया</p>
+          <ul class="chogh-info-list">
+            <li><strong>रोग:</strong> स्वास्थ्य संबंधी बाधा का सूचक; नए कार्य टालना उचित माना जाता है।</li>
+            <li><strong>काल:</strong> प्रतिकूल समय; शुभ कार्य आरंभ करने से बचा जाता है।</li>
+            <li><strong>उद्वेग:</strong> बेचैनी व अनिश्चितता का सूचक; महत्त्वपूर्ण कार्य टाले जाते हैं।</li>
+          </ul>
+        </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-footer" data-footer="plain"></div>
+    </div>
+  </div>
+
+  <div class="about-page" id="page-hora" style="display:none;" lang="hi">
+    <div class="about-banner ab-themed">
+      <div class="ab-art" aria-hidden="true"></div>
+      <button class="profile-back" onclick="spCloseDetail()" aria-label="वापस जाएँ">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="ab-title">होरा</div>
+    </div>
+    <div class="about-body">
+      <div class="chogh-date-nav hora-date-nav">
+        <button type="button" class="pch-cal-nav pch-mdate-navbtn" id="hora-date-prev" onclick="spSwipeGo('hora', -1)" aria-label="पिछली तारीख"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6L9 12l6 6"/></svg></button>
+        <span class="pch-mdate-month chogh-date-label" id="hora-date-label"></span>
+        <button type="button" class="pch-cal-nav pch-mdate-navbtn" id="hora-date-next" onclick="spSwipeGo('hora', 1)" aria-label="अगली तारीख"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="sp-swipe-clip" id="hora-swipe"><div class="sp-swipe-slide" id="hora-swipe-slide">
+      <div class="about-section" id="hora-full-prev-section" style="display:none;">
+        <div class="about-section-head"><div class="about-section-title">पिछली रात्रि की होरा (आज के सूर्योदय तक)</div><span class="chogh-card-date" id="hora-card-date-prev"></span></div>
+        <div class="about-card pch-hora-card" id="hora-full-prev"></div>
+      </div>
+      <div class="about-section">
+        <div class="about-section-head"><div class="about-section-title">दिन की होरा</div><span class="chogh-card-date" id="hora-card-date-day"></span></div>
+        <div class="about-card pch-hora-card" id="hora-full-day"></div>
+      </div>
+      <div class="about-section">
+        <div class="about-section-head"><div class="about-section-title">रात्रि की होरा</div><span class="chogh-card-date" id="hora-card-date-night"></span></div>
+        <div class="about-card pch-hora-card" id="hora-full-night"></div>
+      </div>
+      </div></div>
+
+      <div class="about-section hora-info hacc">
+        <button type="button" class="hacc-head" id="hacc-head-1" aria-expanded="false" aria-controls="hacc-body-1" onclick="spAccToggle(this)">
+          <span class="about-section-title">होरा क्या है?</span>
+          <svg class="hacc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="hacc-body" id="hacc-body-1" role="region" aria-labelledby="hacc-head-1" inert>
+          <div class="hacc-inner">
+  <div class="about-card">
+          <p>वैदिक ज्योतिष में <strong>होरा</strong> काल-गणना की एक विशिष्ट प्रणाली है, जो एक सूर्योदय से लेकर अगले दिन के सूर्योदय तक के संपूर्ण चक्र को ग्रहों के प्रभाव के आधार पर <strong>24 सूक्ष्म खंडों</strong> में विभाजित करती है।</p>
+          <ul class="hora-info-list">
+            <li><strong>अवधि की परिवर्तनशीलता:</strong> होरा का चक्र एक सूर्योदय से प्रारंभ होकर अगले सूर्योदय तक चलता है, इसलिए इसके 24 खंडों का ठीक 60-60 मिनट का होना आवश्यक नहीं है। प्रत्येक होरा की वास्तविक अवधि दो क्रमिक सूर्योदयों के बीच के कुल समय-अंतराल (दिनमान और रात्रिमान) पर निर्भर करती है। यही कारण है कि ऋतु परिवर्तन और भौगोलिक स्थिति (विभिन्न शहरों के स्थानीय सूर्योदय-सूर्यास्त) के अनुसार होरा का समय बदलता रहता है।</li>
+            <li><strong>आरंभ और ग्रह-क्रम:</strong> किसी भी दिन की प्रथम होरा स्थानीय सूर्योदय के साथ उस दिन के <strong>वार-स्वामी ग्रह</strong> से आरंभ होती है (जैसे सोमवार को सूर्योदय के साथ चंद्रमा की होरा)। इसके पश्चात शेष होराएँ एक सुनिश्चित ग्रह-चक्र के अनुरूप गतिमान रहती हैं: <strong>सूर्य → शुक्र → बुध → चंद्र → शनि → गुरु → मंगल</strong>।</li>
+          </ul>
+        </div>
+          </div>
+        </div>
+      </div>
+      <div class="about-section hora-info hacc">
+        <button type="button" class="hacc-head" id="hacc-head-2" aria-expanded="false" aria-controls="hacc-body-2" onclick="spAccToggle(this)">
+          <span class="about-section-title">किस होरा में कौन-से कार्य अनुकूल हैं?</span>
+          <svg class="hacc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="hacc-body" id="hacc-body-2" role="region" aria-labelledby="hacc-head-2" inert>
+          <div class="hacc-inner">
+  <div class="about-card hora-table-card">
+          <div class="hora-table-wrap">
+            <table class="hora-table">
+              <thead>
+                <tr><th scope="col">ग्रह</th><th scope="col">ग्रह का नैसर्गिक स्वभाव</th><th scope="col">अनुकूल एवं फलदायी कार्य</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">सूर्य होरा</th><td data-label="ग्रह का नैसर्गिक स्वभाव">अधिकार, नेतृत्व, प्रतिष्ठा, शासन</td><td data-label="अनुकूल एवं फलदायी कार्य">सरकारी व प्रशासनिक कार्य, नीतिगत निर्णय, वरिष्ठ अधिकारियों से भेंट।</td></tr>
+                <tr><th scope="row">चंद्र होरा</th><td data-label="ग्रह का नैसर्गिक स्वभाव">मन, संवेदना, परिवार, जन-संपर्क</td><td data-label="अनुकूल एवं फलदायी कार्य">यात्रा, पारिवारिक एवं घरेलू विषय, सामाजिक मेलजोल और जन-कल्याण के कार्य।</td></tr>
+                <tr><th scope="row">मंगल होरा</th><td data-label="ग्रह का नैसर्गिक स्वभाव">ऊर्जा, पराक्रम, भूमि, तकनीक</td><td data-label="अनुकूल एवं फलदायी कार्य">भूमि-भवन से जुड़े सौदे, इंजीनियरिंग, तकनीकी कार्य, खेल-कूद और त्वरित निर्णय।</td></tr>
+                <tr><th scope="row">बुध होरा</th><td data-label="ग्रह का नैसर्गिक स्वभाव">बुद्धि, संवाद, वाणिज्य, लेखन</td><td data-label="अनुकूल एवं फलदायी कार्य">व्यापारिक वार्ता, पत्राचार, अनुबंध व दस्तावेज़, अध्ययन और लेखा-जोखा।</td></tr>
+                <tr><th scope="row">गुरु होरा</th><td data-label="ग्रह का नैसर्गिक स्वभाव">ज्ञान, धर्म, विवेक, मार्गदर्शन</td><td data-label="अनुकूल एवं फलदायी कार्य">विद्यारंभ, धार्मिक अनुष्ठान, परामर्श लेना, महत्त्वपूर्ण और दीर्घकालिक योजनाएँ।</td></tr>
+                <tr><th scope="row">शुक्र होरा</th><td data-label="ग्रह का नैसर्गिक स्वभाव">सौंदर्य, कला, प्रेम, वैभव</td><td data-label="अनुकूल एवं फलदायी कार्य">वस्त्र, आभूषण व वाहन क्रय, गृह-सज्जा, कला-संगीत और मनोरंजन से जुड़े कार्य।</td></tr>
+                <tr><th scope="row">शनि होरा</th><td data-label="ग्रह का नैसर्गिक स्वभाव">अनुशासन, श्रम, धैर्य, स्थिरता</td><td data-label="अनुकूल एवं फलदायी कार्य">मशीनरी, निर्माण कार्य, रखरखाव (Maintenance) तथा गहन परिश्रम व दीर्घकालिक योजनाएँ।</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+          </div>
+        </div>
+      </div>
+      <div class="about-section hora-info hacc">
+        <button type="button" class="hacc-head" id="hacc-head-3" aria-expanded="false" aria-controls="hacc-body-3" onclick="spAccToggle(this)">
+          <span class="about-section-title">होरा और मुहूर्त में अंतर</span>
+          <svg class="hacc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="hacc-body" id="hacc-body-3" role="region" aria-labelledby="hacc-head-3" inert>
+          <div class="hacc-inner">
+  <div class="about-card">
+          <p>होरा किसी निश्चित समयावधि में केवल एक ग्रह के प्रभाव को दर्शाने वाला सरल ज्योतिषीय संकेत है, जिसका उपयोग दैनिक जीवन के सामान्य कार्यों को सुगम बनाने के लिए किया जाता है। इसके विपरीत, <strong>मुहूर्त</strong> एक व्यापक और सूक्ष्म गणना-पद्धति है, जिसमें पंचांग के पाँचों अंगों—तिथि, वार, नक्षत्र, योग, करण—के साथ-साथ लग्न और ग्रह-स्थितियों का समग्र विश्लेषण किया जाता है। अतः विवाह, गृह प्रवेश या अन्य मांगलिक संस्कारों के लिए केवल होरा के स्थान पर पूर्ण मुहूर्त का चयन ही शास्त्रसम्मत एवं श्रेयस्कर माना जाता है।</p>
+        </div>
+          </div>
+        </div>
+      </div>
+      <div class="about-footer" data-footer="plain"></div>
+    </div>
+  </div>
+
+  <div class="about-page" id="page-moon" style="display:none;" lang="hi">
+      <svg class="mn-stars" viewBox="0 0 360 520" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><g fill="#FFFFFF"><circle cx="34" cy="96" r="1" opacity=".7"/><circle cx="88" cy="40" r=".8" opacity=".5"/><circle cx="150" cy="120" r="1.2" opacity=".6"/><circle cx="212" cy="52" r=".9" opacity=".8"/><circle cx="290" cy="30" r="1.1" opacity=".6"/><circle cx="326" cy="110" r=".8" opacity=".5"/><circle cx="60" cy="210" r=".9" opacity=".4"/><circle cx="310" cy="236" r="1" opacity=".5"/><circle cx="248" cy="176" r=".7" opacity=".6"/><circle cx="20" cy="320" r=".8" opacity=".4"/><circle cx="342" cy="350" r=".9" opacity=".4"/><circle cx="118" cy="268" r=".7" opacity=".45"/><circle cx="196" cy="300" r=".8" opacity=".35"/></g></svg>
+    <div class="about-banner ab-themed">
+      <button class="profile-back" onclick="spCloseDetail()" aria-label="वापस जाएँ">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="ab-title">चंद्र दर्शन</div>
+    </div>
+    <div class="about-body">
+      <div class="chogh-date-nav mn-date-nav">
+        <button type="button" class="pch-cal-nav pch-mdate-navbtn" id="moon-date-prev" onclick="pchMoonDateNav(-1)" aria-label="पिछली तारीख"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6L9 12l6 6"/></svg></button>
+        <div class="mn-date-mid"><span class="pch-mdate-month chogh-date-label" id="moon-date-label"></span><span class="mn-date-place"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="moon-date-place"></span></span></div>
+        <button type="button" class="pch-cal-nav pch-mdate-navbtn" id="moon-date-next" onclick="pchMoonDateNav(1)" aria-label="अगली तारीख"><svg class="pch-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div id="moon-content" aria-live="polite"></div>
+      <div class="about-footer" data-footer="plain"></div>
+    </div>
+  </div>
+
+  <div class="about-page" id="page-element-detail" style="display:none;" lang="hi">
+    <div class="about-banner ab-themed">
+      <div class="ab-art" id="eld-art" aria-hidden="true"></div>
+      <button class="profile-back" onclick="pchCloseElementDetail()" aria-label="वापस जाएँ">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="ab-title" id="eld-title"></div>
+      <div class="ab-sub" id="eld-sub"></div>
+    </div>
+    <div class="about-body">
+      <div class="about-section">
+        <div class="about-section-title eld-head">
+          <span id="eld-section-title">समय-रेखा</span>
+          <span class="eld-clock" id="eld-now-clock"></span>
+        </div>
+        <div class="about-card eld-card" id="eld-timeline"></div>
+        <div class="eld-note" id="eld-note"></div>
+      </div>
+
+      <div class="about-section eld-info" id="eld-info" hidden>
+        <div class="about-section-title" id="eld-info-title"></div>
+        <div class="about-card"><p id="eld-info-text"></p></div>
+      </div>
+      <div class="about-footer" data-footer="plain"></div>
+    </div>
+  </div>
+
+  <div class="about-page" id="page-about" style="display:none;">
+    <div class="about-banner ab-themed">
+      <div class="ab-art-own" aria-hidden="true"><svg viewBox="0 0 400 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M250 14v6M247 17h6"/><circle cx="128" cy="60" r="1.6" fill="currentColor" stroke="none"/><circle cx="276" cy="62" r="1.3" fill="currentColor" stroke="none"/><circle cx="338" cy="26" r="9"/><path d="M320 62c0-11 8-19 18-19s18 8 18 19"/><circle cx="364" cy="31" r="7"/><path d="M352 62c1-8 6-14 12-14s12 6 12 14"/><path d="M84 64V22h26v42M110 64V34h16v30M80 64h50"/><path d="M90 29h4M100 29h4M90 37h4M100 37h4M90 45h4M100 45h4M90 53h4M100 53h4M115 41h6M115 49h6"/></g></svg></div>
+      <button class="profile-back" onclick="spCloseDetail()" aria-label="वापस जाएँ">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="ab-title ab-title--plain">About Us</div>
+    </div>
+    <div class="about-body">
+      <div class="about-section" id="about-developer">
+        <div class="about-card dev-card">
+          <div class="dev-founder">
+            <div class="dev-photo" data-initials="AD"><img src="assets/images/abhishek.jpg" alt="Abhishek Dadhich" width="96" height="96" onerror="this.parentNode.classList.add('no-photo');this.remove()"></div>
+            <div class="dev-name">Abhishek Dadhich</div>
+            <div class="dev-role">Founder &amp; Director</div>
+            <div class="dev-social" aria-label="Social links">
+              <a href="https://www.linkedin.com/in/ad-tcpl/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+              </a>
+              <a href="https://x.com/abhishektcpl" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg>
+              </a>
+              <a href="https://www.facebook.com/profile.php?id=100068642541407" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.69.24 2.69.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg></a>
+              <a href="https://www.instagram.com/trovato_communications/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
+            </div>
+          </div>
+
+          <div class="dev-company">
+            <div class="dev-company-eyebrow">Developed by</div>
+            <div class="dev-company-name">Trovato Communications Private Limited</div>
+            <div class="dev-company-cin">CIN <span>U62099RJ2024PTC096115</span></div>
+
+            <ul class="dev-company-list">
+              <li class="dev-company-row">
+                <span class="dev-company-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span>
+                <div class="dev-company-text">
+                  <div class="dev-company-label">Registered Office</div>
+                  <div class="dev-company-value">C/o Veer Bhawan, Behind Jai Mandir Cinema, College Road, Beawar - 305901 (Raj.)</div>
+                </div>
+              </li>
+              <li class="dev-company-row">
+                <span class="dev-company-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 18-8-4.5L4 21z"/></svg></span>
+                <div class="dev-company-text">
+                  <div class="dev-company-label">Additional Operations</div>
+                  <div class="dev-company-value">Jaipur - 302004 (Raj.)</div>
+                </div>
+              </li>
+              <li class="dev-company-row">
+                <span class="dev-company-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg></span>
+                <div class="dev-company-text">
+                  <div class="dev-company-label">Website</div>
+                  <div class="dev-company-value"><a href="https://samajsneh.com/" target="_blank" rel="noopener noreferrer">samajsneh.com</a></div>
+                </div>
+              </li>
+              <li class="dev-company-row">
+                <span class="dev-company-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg></span>
+                <div class="dev-company-text">
+                  <div class="dev-company-label">Email</div>
+                  <div class="dev-company-value"><a href="mailto:trovatoindia@protonmail.com">trovatoindia@protonmail.com</a></div>
+                </div>
+              </li>
+              <li class="dev-company-row">
+                <span class="dev-company-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.5l1.6 4-2.2 1.4a11 11 0 0 0 6.7 6.7L16 14l4 1.6V19a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>
+                <div class="dev-company-text">
+                  <div class="dev-company-label">Phone</div>
+                  <div class="dev-company-value"><a href="tel:+919461144770">+91-9461144770</a></div>
+                </div>
+              </li>
+              <li class="dev-company-row">
+                <span class="dev-company-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span>
+                <div class="dev-company-text">
+                  <div class="dev-company-label">Grievance Officer</div>
+                  <div class="dev-company-value">Abhishek Dadhich, <a href="tel:+919828663770">98286 63770</a></div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-footer" data-footer="about"></div>
+    </div>
+  </div>
+
+  <div class="about-page pp-page" id="page-profile" style="display:none;" lang="hi">
+    <div class="pp-hero">
+      <div class="pp-hero-bar">
+        <button class="profile-back pp-back" onclick="profilePageBack()" aria-label="वापस जाएँ">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="pp-hero-title">प्रोफ़ाइल</div>
+      </div>
+      <div class="pp-avatar-wrap">
+        <div class="profile-photo-preview pp-avatar" id="profile-photo-preview" role="button" tabindex="0" aria-label="प्रोफ़ाइल फ़ोटो चुनें" onclick="document.getElementById('profile-photo-input').click()">
+          <img id="profile-photo-img" alt="" style="display:none;">
+          <div class="profile-photo-placeholder" id="profile-photo-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 20v-1.5a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4V20"/><circle cx="12" cy="8" r="3.6"/></svg></div>
+        </div>
+        <button type="button" class="pp-cam" id="pp-cam" aria-label="फ़ोटो जोड़ें" onclick="document.getElementById('profile-photo-input').click()"><svg class="pp-cam-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10.5H4z"/><circle cx="12" cy="13.5" r="3.4"/></svg><svg class="pp-cam-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+      </div>
+      <div class="pp-name" id="pp-hero-name">आपका नाम</div>
+      <input type="file" id="profile-photo-input" accept="image/*" style="display:none;" onchange="profileOnPhotoSelected(event)">
+    </div>
+
+    <div class="pp-body">
+      <div class="pp-card pp-progress-card">
+        <div class="pp-prog-head">
+          <div>
+            <div class="pp-prog-title">प्रोफ़ाइल पूरी करें</div>
+            <div class="pp-hint" id="pp-progress-hint"></div>
+          </div>
+          <div class="pp-prog-pct" id="pp-progress-val">0%</div>
+        </div>
+        <div class="pp-segs" role="progressbar" aria-label="प्रोफ़ाइल कितनी पूरी है" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pp-progress-bar"><i style="flex-grow:25" data-k="d"></i><i style="flex-grow:20" data-k="t"></i><i style="flex-grow:15" data-k="p"></i><i style="flex-grow:15" data-k="n"></i><i style="flex-grow:15" data-k="g"></i><i style="flex-grow:10" data-k="f"></i></div>
+        <div class="pp-seg-labels" aria-hidden="true"><span style="flex-grow:25">तिथि</span><span style="flex-grow:20">समय</span><span style="flex-grow:15">स्थान</span><span style="flex-grow:15">नाम</span><span style="flex-grow:15">लिंग</span><span style="flex-grow:10">फ़ोटो</span></div>
+      </div>
+
+      <div class="pp-sec-title">व्यक्तिगत</div>
+      <div class="pp-card">
+        <div class="pp-name-grid">
+          <label class="pp-field"><input type="text" id="profile-firstname" placeholder=" " autocomplete="given-name"><span>प्रथम नाम</span></label>
+          <label class="pp-field"><input type="text" id="profile-lastname" placeholder=" " autocomplete="family-name"><span>अंतिम नाम</span></label>
+        </div>
+        <div class="pp-gender">
+          <div class="pp-gender-label" id="profile-gender-label">लिंग</div>
+          <div class="profile-gender-row" role="radiogroup" aria-labelledby="profile-gender-label">
+            <label class="profile-gender-opt"><input type="radio" name="profile-gender" id="profile-gender-m" value="m"><span class="profile-gender-dot" aria-hidden="true"></span><span>पुरुष</span></label>
+            <label class="profile-gender-opt"><input type="radio" name="profile-gender" id="profile-gender-f" value="f"><span class="profile-gender-dot" aria-hidden="true"></span><span>महिला</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="pp-sec-title">जन्म विवरण <button type="button" class="pp-sec-link" id="pp-birth-edit" onclick="openBirthSheet('profile')" hidden>बदलें</button></div>
+      <div class="pp-card pp-birth-card">
+        <div class="pp-empty" id="pp-birth-empty">
+          <div class="pp-empty-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.5 7.1 18.2l1.1-5.4-4-3.7 5.4-.6z"/></svg></div>
+          <div class="pp-empty-title">अपना जन्म विवरण जोड़ें</div>
+          <div class="pp-empty-sub">इससे आपकी जन्म राशि, नक्षत्र और रोज़ का चंद्रबल-ताराबल दिखेगा।</div>
+          <button type="button" class="profile-btn-primary pp-empty-btn" onclick="openBirthSheet('profile')">जन्म विवरण भरें</button>
+        </div>
+        <div id="pp-birth-filled" hidden>
+          <button type="button" class="pp-row" onclick="openBirthSheet('profile')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span class="pp-rt"><span class="pp-k">जन्म तिथि</span><span class="pp-v" id="pp-bdate">—</span></span><span class="pp-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+          <button type="button" class="pp-row" onclick="openBirthSheet('profile')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span class="pp-rt"><span class="pp-k">जन्म समय</span><span class="pp-v" id="pp-btime">—</span></span><span class="pp-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+          <button type="button" class="pp-row" onclick="openBirthSheet('profile')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span><span class="pp-rt"><span class="pp-k">जन्म स्थान</span><span class="pp-v" id="pp-bplace">—</span></span><span class="pp-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+          <div class="pp-derived" id="pp-derived" hidden>
+            <div class="pp-tile"><span class="pp-glyph" id="pp-rashi-glyph" aria-hidden="true"></span><span class="pp-tk">जन्म राशि</span><b id="pp-rashi"></b></div>
+            <div class="pp-tile pp-tile-b"><span class="pp-glyph" aria-hidden="true">✦</span><span class="pp-tk">जन्म नक्षत्र</span><b id="pp-nak"></b></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="profile-modal-error" class="profile-error" role="alert" style="display:none;"></div>
+      <div class="pp-privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>आपकी सारी जानकारी सिर्फ़ इसी फ़ोन में रहती है</span></div>
+    </div>
+  </div>
+
+  <div id="pp-confirm" class="profile-modal" style="display:none;" role="alertdialog" aria-modal="true" aria-labelledby="pp-confirm-title" aria-describedby="pp-confirm-text" onclick="if(event.target===this)profileConfirmStay()" lang="hi">
+    <div class="profile-modal-card pp-confirm-card">
+      <div class="pp-confirm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></div>
+      <div class="profile-modal-title" id="pp-confirm-title">बदलाव सेव करें?</div>
+      <div class="pp-confirm-text" id="pp-confirm-text">आपने प्रोफ़ाइल में कुछ बदलाव किए हैं। Cancel दबाने पर ये बदलाव हटा दिए जाएँगे।</div>
+      <div class="profile-modal-actions">
+        <button type="button" class="profile-btn-secondary" onclick="profileConfirmChoose(false)">Cancel</button>
+        <button type="button" class="profile-btn-primary" onclick="profileConfirmChoose(true)">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-page" id="page-accountsettings" style="display:none;">
+    <div class="about-banner ab-themed">
+      <div class="ab-art-own" aria-hidden="true"><svg viewBox="0 0 400 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M250 14v6M247 17h6"/><circle cx="128" cy="60" r="1.6" fill="currentColor" stroke="none"/><circle cx="276" cy="62" r="1.3" fill="currentColor" stroke="none"/><path d="M346 10l24 8v17c0 15-10 26-24 31-14-5-24-16-24-31V18z"/><rect x="337" y="36" width="18" height="14" rx="3"/><path d="M340 36v-5a6 6 0 0 1 12 0v5"/><path d="M346 42v3"/><path d="M96 60s-11-10-11-19a11 11 0 0 1 22 0c0 9-11 19-11 19z"/><circle cx="96" cy="41" r="3.6"/><rect x="297" y="30" width="9" height="17" rx="4.5"/><path d="M292 41a9.5 9.5 0 0 0 19 0M301.5 50.5v6M297 56.5h9"/></g></svg></div>
+      <button class="profile-back" onclick="spCloseDetail()" aria-label="वापस जाएँ">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="ab-title ab-title--plain">Account Settings</div>
+    </div>
+    <div class="about-body">
+      <div class="about-section">
+        <div class="about-section-title">Data &amp; Privacy</div>
+        <div class="about-card settings-perm-card" lang="hi">
+          <div class="settings-card-title">GPS Location की सहमति</div>
+          <div class="settings-toggle-row settings-toggle-row--titled">
+            <div class="settings-toggle-icon" aria-hidden="true"><svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10.5" r="2.4"/></svg></div>
+            <div class="settings-toggle-text">
+              <label class="settings-toggle-desc gps-consent-text" id="gps-consent-grant" for="setting-gps-consent">मैं सटीक पंचांग की गणना हेतु GPS Location के उपयोग की अनुमति <span data-g-m="देता" data-g-f="देती">देता/देती</span> हूँ।</label>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-gps-consent" onchange="toggleGpsConsent(this.checked)" aria-label="GPS Location की सहमति">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+          <div class="help-note success" id="gps-consent-note" role="status" aria-live="polite"></div>
+        </div>
+        <div class="about-card settings-perm-card" style="margin-top:16px;" lang="hi">
+          <div class="settings-card-title">माइक्रोफ़ोन की सहमति</div>
+          <div class="settings-toggle-row settings-toggle-row--titled">
+            <div class="settings-toggle-icon" aria-hidden="true"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 11a7 7 0 0014 0M12 18v3M8.5 21h7"/></svg></div>
+            <div class="settings-toggle-text">
+              <label class="settings-toggle-desc gps-consent-text" id="mic-consent-grant" for="setting-mic-consent">मैं बोलकर पूछने हेतु माइक्रोफ़ोन के उपयोग की अनुमति <span data-g-m="देता" data-g-f="देती">देता/देती</span> हूँ।</label>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-mic-consent" onchange="toggleMicConsent(this.checked)" aria-label="माइक्रोफ़ोन की सहमति">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+          <div class="help-note success" id="mic-consent-note" role="status" aria-live="polite"></div>
+        </div>
+        <div class="download-data-card" style="margin-top:16px;" lang="hi">
+          <p><strong>Data Storage</strong></p>
+          <p>आपकी फ़ोटो और डेटा केवल इसी डिवाइस पर स्थानीय रूप से संग्रहीत किए जाते हैं। हम किसी भी प्रकार का डेटा एकत्र, संग्रहीत या संचारित नहीं करते हैं।</p>
+          <p>वॉइस सर्च को प्रोसेस करने (आवाज़ को टेक्स्ट में बदलने) के लिए आपकी आवाज़ Google को भेजी जाती है। उस आवाज़ का उपयोग और संग्रहण <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google की प्राइवेसी पॉलिसी</a> पर निर्भर करता है।</p>
+        </div>
+        <div class="download-data-card" style="margin-top:16px;">
+          <p><strong>Delete my data</strong></p>
+          <p>Remove your profile, photo, birth details and app settings from this device. This cannot be undone.</p>
+          <button class="data-request-btn" onclick="deleteMyLocalData()">Delete my data</button>
+        </div>
+      </div>
+      <div class="about-footer" data-footer="plain"></div>
+    </div>
+  </div>
+
+  <div class="about-page" id="page-appsettings" style="display:none;">
+    <div class="about-banner ab-themed">
+      <div class="ab-art-own" aria-hidden="true"><svg viewBox="0 0 400 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M250 14v6M247 17h6"/><circle cx="128" cy="60" r="1.6" fill="currentColor" stroke="none"/><circle cx="276" cy="62" r="1.3" fill="currentColor" stroke="none"/><path d="M363.8 33.2 L368.9 33.7 L368.9 38.3 L363.8 38.8 L362.4 43.0 L366.2 46.4 L363.5 50.1 L359.1 47.5 L355.5 50.1 L356.6 55.1 L352.3 56.6 L350.3 51.8 L345.7 51.8 L343.7 56.6 L339.4 55.1 L340.5 50.1 L336.9 47.5 L332.5 50.1 L329.8 46.4 L333.6 43.0 L332.2 38.8 L327.1 38.3 L327.1 33.7 L332.2 33.2 L333.6 29.0 L329.8 25.6 L332.5 21.9 L336.9 24.5 L340.5 21.9 L339.4 16.9 L343.7 15.4 L345.7 20.2 L350.3 20.2 L352.3 15.4 L356.6 16.9 L355.5 21.9 L359.1 24.5 L363.5 21.9 L366.2 25.6 L362.4 29.0Z"/><circle cx="348" cy="36" r="6"/><path d="M388.8 61.3 L391.9 61.5 L391.9 64.5 L388.8 64.7 L387.7 67.3 L389.8 69.6 L387.6 71.8 L385.3 69.7 L382.7 70.8 L382.5 73.9 L379.5 73.9 L379.3 70.8 L376.7 69.7 L374.4 71.8 L372.2 69.6 L374.3 67.3 L373.2 64.7 L370.1 64.5 L370.1 61.5 L373.2 61.3 L374.3 58.7 L372.2 56.4 L374.4 54.2 L376.7 56.3 L379.3 55.2 L379.5 52.1 L382.5 52.1 L382.7 55.2 L385.3 56.3 L387.6 54.2 L389.8 56.4 L387.7 58.7Z"/><circle cx="381" cy="63" r="3"/><path d="M102 22a15 15 0 1 0 17 20 12 12 0 0 1-17-20z"/><circle cx="130" cy="20" r="4"/><path d="M130 11v3M130 26v3M121 20h3M136 20h3"/></g></svg></div>
+      <button class="profile-back" onclick="spCloseDetail()" aria-label="वापस जाएँ">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="ab-title ab-title--plain">App Settings</div>
+    </div>
+    <div class="about-body">
+      <div class="about-section">
+        <div class="about-section-title">Appearance</div>
+        <div class="about-card">
+          <div class="settings-card-title">Dark Mode</div>
+          <div class="settings-toggle-row settings-toggle-row--titled">
+            <div class="settings-toggle-icon" aria-hidden="true"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg></div>
+            <div class="settings-toggle-text">
+              <div class="settings-toggle-desc">Switch to a darker theme, easier on the eyes at night.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-dark-mode" onchange="toggleDarkMode(this.checked)" aria-label="Dark Mode">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="about-section" id="about-disclaimer">
+        <div class="about-section-title">Disclaimer</div>
+        <div class="about-card credits-card" lang="hi">
+          <p>इस एप्लिकेशन में दिया गया पंचांग मात्र अनुमान है, जिसकी सटीकता आपकी वर्तमान GPS location और वर्तमान समय पर निर्भर करती है। किसी भी महत्त्वपूर्ण उपयोग से पहले कृपया किसी प्रामाणिक पंडित/ज्योतिषी से परामर्श अवश्य करें।</p>
+          <p>व्रत-त्योहार एवं सार्वजनिक अवकाश की सूचियाँ सामान्यतः सटीक हैं और विभिन्न पोर्टलों से संकलित की गई हैं, इसलिए कृपया किसी प्रकार की निर्भरता या उपयोग से पूर्व आधिकारिक व अद्यतन सूचना से पुष्टि अवश्य करें।</p>
+          <p>चंद्र दर्शन पेज पर "चाँद दिखने का समय" पहाड़ों, प्रदूषण, नमी व सूरज की रोशनी के अनुमानित डेटा से निकाला गया अनुमान है, जिसमें लगभग 5–10 मिनट का अंतर हो सकता है। बादल होने पर चाँद ढका भी रह सकता है।</p>
+        </div>
+      </div>
+      <div class="about-section" id="about-credits">
+        <div class="about-section-title">Credits</div>
+        <div class="about-card credits-card">
+          <p><strong>Moon &amp; planet images</strong> (चंद्र दर्शन पेज और होरा): <a href="https://www.solarsystemscope.com/spacepedia/handbook" target="_blank" rel="noopener noreferrer">Solar System Scope — Spacepedia Handbook</a>. Resized for this app; the Moon is turned and shaded to match its real tilt and phase.</p>
+          <p><strong>Hills, weather &amp; air quality</strong> (चंद्र दर्शन): <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0) — terrain from Copernicus DEM GLO-90.</p>
+          <p><strong>Moon-phase emoji</strong> (चंद्र दर्शन टाइल): <a href="https://github.com/googlefonts/noto-emoji" target="_blank" rel="noopener noreferrer">Noto Emoji</a> by Google, Apache License 2.0.</p>
+        </div>
+      </div>
+
+      <div class="about-footer" data-footer="plain"></div>
+    </div>
+  </div>
+
+  <div class="about-page" id="page-contactus" style="display:none;">
+    <div class="about-banner ab-themed">
+      <div class="ab-art-own" aria-hidden="true"><svg viewBox="0 0 400 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M250 14v6M247 17h6"/><circle cx="128" cy="60" r="1.6" fill="currentColor" stroke="none"/><circle cx="276" cy="62" r="1.3" fill="currentColor" stroke="none"/><rect x="322" y="26" width="46" height="32" rx="4"/><path d="M323 28l22 17 22-17"/><path d="M372 18l20-8-6 20-6-6z"/><path d="M380 24l-4 7"/><path d="M366 22c-4 2-8 3-12 3" stroke-dasharray="2 4"/><path d="M86 24h5l3 8-3 2a16 16 0 0 0 8 8l2-3 8 3v5a3 3 0 0 1-3 3c-13-1-23-11-24-24a3 3 0 0 1 3-3z"/><path d="M114 16h20a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-12l-6 5v-5h-2a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z"/></g></svg></div>
+      <button class="profile-back" onclick="spCloseDetail()" aria-label="वापस जाएँ">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="ab-title ab-title--plain">Contact Us</div>
+    </div>
+    <div class="about-body">
+      <div class="about-section">
+        <div class="about-section-title">Reach us at</div>
+        <div class="contact-email-card">
+          <div class="contact-copy-row">
+            <a class="contact-email-link" href="mailto:trovatoindia@protonmail.com">
+              <div class="contact-email-icon">📧</div>
+              <div class="contact-email-text">
+                <div class="contact-email-label">Email</div>
+                <div class="contact-email-value">trovatoindia@protonmail.com</div>
+              </div>
+            </a>
+            <a class="copy-email-btn copy-inline-btn icon-action-btn" href="mailto:trovatoindia@protonmail.com" aria-label="Send email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg></a>
+          </div>
+          <div class="contact-copy-row contact-row-sep">
+            <a class="contact-email-link" href="tel:+919828663770">
+              <div class="contact-email-icon has-photo" data-initials="AD"><img src="assets/images/abhishek.jpg" alt="Abhishek Dadhich" onerror="this.parentNode.classList.add('no-photo');this.remove()"></div>
+              <div class="contact-email-text">
+                <div class="contact-email-label">Grievance Officer</div>
+                <div class="contact-email-value contact-value-inline">Abhishek Dadhich, 98286 63770</div>
+              </div>
+            </a>
+            <a class="copy-email-btn copy-inline-btn icon-action-btn" href="tel:+919828663770" aria-label="Call Grievance Officer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.5l1.6 4-2.1 1.4a11 11 0 0 0 5.6 5.6L15 12.9l4 1.6V18a2 2 0 0 1-2 2A14 14 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-section">
+        <div class="about-section-title">कोई प्रश्न या सुझाव?</div>
+        <div class="about-card" lang="hi">
+          <p style="margin-bottom:12px;">यदि आपके पास इस ऐप से संबंधित कोई प्रश्न है, कोई सुझाव है या आप चाहते हैं कि कोई महत्त्वपूर्ण फ़ीचर इस ऐप में जोड़ा जाए, तो कृपया हमें बताएँ।</p>
+          <textarea class="help-textarea" id="help-query-text" placeholder="अपना प्रश्न या सुझाव यहाँ लिखें।"></textarea>
+          <button class="help-submit-btn" onclick="submitHelpQuery()">अपना प्रश्न या सुझाव हम तक पहुँचाएँ</button>
+          <div class="help-note" id="help-query-note"></div>
+        </div>
+      </div>
+      <div class="about-footer" data-footer="plain"></div>
+    </div>
+  </div>
+
+</div>
+
+  <div id="birth-modal" class="profile-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="birth-modal-title" onclick="if(event.target===this)closeBirthSheet()" lang="hi">
+    <div class="profile-modal-card bs-card">
+      <div class="bs-form" id="bs-form">
+        <div class="profile-modal-title bs-title" id="birth-modal-title">जन्म विवरण</div>
+        <div class="bs-sub">चंद्रबल और ताराबल के लिए</div>
+        <div class="bs-sec">
+          <div class="bs-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>जन्म तिथि</span></div>
+          <div class="bs-grid bs-grid-date"><label class="bs-f"><span>दिन</span><select id="bs-day" class="profile-input bs-sel" onchange="bsOnChange(event)"></select></label><label class="bs-f"><span>महीना</span><select id="bs-month" class="profile-input bs-sel" onchange="bsOnChange(event)"></select></label><label class="bs-f"><span>वर्ष</span><select id="bs-year" class="profile-input bs-sel" onchange="bsOnChange(event)"></select></label></div>
+        </div>
+        <div class="bs-sec">
+          <div class="bs-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>जन्म समय</span></div>
+          <div class="bs-grid bs-grid-time"><label class="bs-f"><span>घंटा</span><select id="bs-hour" class="profile-input bs-sel" onchange="bsOnChange(event)"></select></label><label class="bs-f"><span>मिनट</span><select id="bs-min" class="profile-input bs-sel" onchange="bsOnChange(event)"></select></label>
+            <div class="bs-f"><span aria-hidden="true">&nbsp;</span><div class="bs-ampm" role="group" aria-label="AM या PM"><button type="button" id="bs-am" aria-pressed="true" onclick="bsSetAmPm('am')">AM</button><button type="button" id="bs-pm" aria-pressed="false" onclick="bsSetAmPm('pm')">PM</button></div></div>
+          </div>
+        </div>
+        <div class="bs-sec">
+          <label class="bs-head" for="bs-place-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span>जन्म स्थान</span></label>
+          <div class="lm-search" id="bs-place">
+            <svg class="lm-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <input type="text" id="bs-place-input" class="bs-place-input" placeholder="शहर / कस्बा खोजें" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="bs-results" oninput="bsOnPlaceInput()" onkeydown="bsOnPlaceKey(event)">
+            <span class="lm-search-tick" aria-hidden="true">✓</span>
+          </div>
+          <ul class="lm-results" id="bs-results" role="listbox" hidden onclick="bsOnResultClick(event)"></ul>
+        </div>
+        <div class="bs-privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>यह जानकारी सिर्फ़ आपके फ़ोन में रहती है</div>
+        <div id="bs-error" class="profile-error" role="alert" style="display:none;"></div>
+        <div class="profile-modal-actions">
+          <button type="button" class="profile-btn-secondary" onclick="closeBirthSheet()">Cancel</button>
+          <button type="button" class="profile-btn-primary bs-save" id="bs-save" onclick="saveBirthSheet()"><span class="bs-save-label">Save</span><span class="bs-save-tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+        </div>
+      </div>
+      <div class="bs-done" id="bs-done" hidden>
+        <div class="bs-done-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div class="bs-done-title" role="status">सेव हो गया</div>
+        <div class="pp-progress">
+          <div class="pp-progress-top"><span>प्रोफ़ाइल पूरी</span><b id="bs-progress-val">0%</b></div>
+          <div class="pp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bs-progress-bar"><i id="bs-progress-fill"></i></div>
+          <div class="pp-hint" id="bs-progress-hint"></div>
+        </div>
+        <div class="profile-modal-actions">
+          <button type="button" class="profile-btn-secondary" onclick="birthDoneProfile()">पूरी प्रोफ़ाइल देखें</button>
+          <button type="button" class="profile-btn-primary" onclick="birthDoneBalam()">चंद्रबल देखें</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sp-share-modal" class="sp-share-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="sp-sh-title" onclick="if(event.target===this)spShareClose()" lang="hi">
+    <div class="sp-sh-sheet">
+      <div class="sp-sh-grab" aria-hidden="true"></div>
+      <div class="sp-sh-title" id="sp-sh-title">आज का पंचांग शेयर करें</div>
+      <div class="sp-sh-sub">शेयर हमेशा आज के सूर्योदय और आपकी वर्तमान लोकेशन से बनता है</div>
+      <div class="sp-sh-card">
+        <img class="sp-sh-thumb" id="sp-sh-thumb" alt="शेयर होने वाली इमेज" hidden>
+        <div class="sp-sh-card-txt">
+          <b id="sp-sh-card-title">पंचांग कार्ड</b>
+          <span id="sp-sh-card-sub"></span>
+          <button type="button" class="sp-sh-photo-btn" id="sp-sh-photo-btn" onclick="spSharePickPhoto()">+ फ़ोटो जोड़ें</button>
+          <input type="file" id="sp-sh-photo-input" accept="image/*" style="display:none;" onchange="spShareOnPhoto(event)">
+        </div>
+      </div>
+      <label class="sp-sh-toggle">
+        <span>पंचांग के साथ मेरी फ़ोटो वाला कार्ड हो</span>
+        <input type="checkbox" id="sp-sh-toggle" role="switch" onchange="spShareOnToggle(event)">
+        <i aria-hidden="true"></i>
+      </label>
+      <div class="sp-sh-gps" id="sp-sh-gps" data-state="idle" hidden>
+        <label class="sp-sh-gps-row">
+          <input type="checkbox" id="sp-sh-gps-cb" onchange="if(this.checked)spShareUseGps()">
+          <span class="sp-sh-gps-box" aria-hidden="true"></span>
+          <span class="sp-sh-spin" aria-hidden="true"></span>
+          <span class="sp-sh-gps-txt" id="sp-sh-gps-txt" aria-live="polite">मेरे स्थान से पंचांग की गणना करें</span>
+        </label>
+        <div class="sp-sh-gps-err" id="sp-sh-gps-err" role="alert" hidden></div>
+      </div>
+      <button type="button" class="sp-wa-btn sp-sh-share" id="sp-sh-share" onclick="spShareSend()" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+        <span>WhatsApp पर शेयर करें</span>
+      </button>
+      <div class="sp-share-note" id="sp-sh-note" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div id="profile-crop-modal" class="profile-modal profile-crop-modal" style="display:none;" role="dialog" aria-modal="true" onclick="if(event.target===this)closeCropModal()">
+    <div class="profile-modal-card profile-crop-card">
+      <div class="profile-modal-header">
+        <div class="profile-modal-title">फ़ोटो क्रॉप करें</div>
+        <button type="button" class="profile-modal-close" onclick="closeCropModal()" aria-label="बंद करें">×</button>
+      </div>
+      <div class="crop-stage" id="crop-stage">
+        <div class="crop-viewport" id="crop-viewport">
+          <img id="crop-image" alt="Crop" draggable="false">
+          <div class="crop-mask"></div>
+        </div>
+      </div>
+      <label class="profile-label">ज़ूम</label>
+      <input type="range" id="crop-zoom" class="crop-zoom" min="1" max="3" step="0.01" value="1">
+      <div class="profile-modal-actions">
+        <button type="button" class="profile-btn-secondary" onclick="closeCropModal()">रद्द करें</button>
+        <button type="button" class="profile-btn-primary" onclick="applyCrop()">क्रॉप लागू करें</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="vs-sheet" class="vs" hidden onclick="if(event.target===this)vsClose()">
+    <div class="vs-panel" role="dialog" aria-modal="true" aria-labelledby="vs-title" lang="hi">
+      <div class="vs-head">
+        <div class="vs-head-title" id="vs-title">पंचांग से पूछें</div>
+        <button type="button" class="vs-x" onclick="vsClose()" aria-label="बंद करें">×</button>
+      </div>
+      <div class="vs-mic-wrap" id="vs-mic-wrap">
+        <button type="button" class="vs-mic" id="vs-mic" onclick="vsMicToggle()" aria-pressed="false" aria-label="बोलकर पूछें">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 11a7 7 0 0014 0M12 18v3M8.5 21h7"/></svg>
+        </button>
+        <div class="vs-mic-label" id="vs-mic-label">बोलने के लिए दबाएँ</div>
+      </div>
+      <div class="lm-consent vs-consent" id="vs-consent" aria-hidden="true" inert>
+        <div class="lm-consent-inner">
+          <div class="vs-consent-card">
+            <label class="lm-consent-box" id="vs-consent-grant" for="vs-consent-check">
+              <input type="checkbox" id="vs-consent-check">
+              <span class="lm-consent-tick" aria-hidden="true"></span>
+              <span class="lm-consent-text">मैं बोलकर पूछने हेतु माइक्रोफ़ोन के उपयोग की अनुमति <span data-g-m="देता" data-g-f="देती">देता/देती</span> हूँ।</span>
+            </label>
+            <div class="vs-consent-ok" id="vs-consent-ok" role="status" hidden>✓ आपके द्वारा माइक्रोफ़ोन की अनुमति दी गई। अब माइक दबाकर अपना सवाल बोलें।</div>
+          </div>
+        </div>
+      </div>
+      <form class="vs-form" onsubmit="return vsSubmit(event)">
+        <input id="vs-input" class="vs-input" type="text" autocomplete="off" enterkeyhint="search" placeholder="या यहाँ लिखें, जैसे: होली कब है?" aria-label="सवाल">
+        <button type="submit" class="vs-send" aria-label="खोजें">खोजें</button>
+      </form>
+      <div class="vs-speak">
+        <label class="vs-speak-text" for="vs-speak">जवाब बोलकर सुनाएँ</label>
+        <label class="switch vs-speak-switch">
+          <input type="checkbox" id="vs-speak" onchange="vsToggleSpeak(this)" checked>
+          <span class="switch-track"></span>
+        </label>
+      </div>
+      <div class="vs-status" id="vs-status" role="status" aria-live="polite"></div>
+      <div class="vs-answer" id="vs-answer" aria-live="polite"><div class="vs-ans-inner" id="vs-ans-inner"></div></div>
+      <div class="vs-ex" id="vs-examples-block">
+        <div class="vs-ex-inner">
+          <div class="vs-examples-title">उदाहरण —</div>
+          <div class="vs-examples">
+            <button type="button" onclick="vsExample(this)">आज पंचक है क्या?</button>
+            <button type="button" onclick="vsExample(this)">अभी कौन सा चौघड़िया है?</button>
+            <button type="button" onclick="vsExample(this)">कल चंद्रोदय कितने बजे है?</button>
+            <button type="button" onclick="vsExample(this)">अगली एकादशी कब है?</button>
+            <button type="button" onclick="vsExample(this)">बैंक की अगली छुट्टी?</button>
+            <button type="button" onclick="vsExample(this)">2027 में दिवाली कब है?</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pch-info-popup" class="pch-info" hidden>
+    <div class="pch-info-card" role="dialog" aria-modal="true" aria-describedby="pch-info-msg" lang="hi">
+      <div class="pch-info-body">
+        <div class="pch-info-box">
+          <p class="pch-info-msg" id="pch-info-msg">अभी आप <strong id="pch-info-place">Beawar</strong> का पंचांग देख रहे हैं। पंचांग की गणना सूर्योदय के आधार पर की जाती है, जो अलग-अलग शहरों में अलग-अलग समय पर होता है, इसलिए तिथि और त्योहारों के समय में अंतर हो सकता है। अपने स्थान के अनुसार <strong>सटीक पंचांग</strong> पाने के लिए <strong>Change</strong> पर टैप करें और अपनी <strong>Current GPS Location</strong> चुनें।</p>
+        </div>
+        <button type="button" class="pch-info-ok" id="pch-info-ok" onclick="pchCloseInfoPopup()">Ok</button>
+      </div>
+    </div>
+    <button type="button" class="pch-info-spot" id="pch-info-spot" aria-label="Change" onclick="pchTourChange()">Change <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+
+<script src="assets/art.js?v=20261217p"></script>
+<script src="assets/data-holidays.js?v=20261217p"></script>
+<script src="assets/data-festivals.js?v=20261217v"></script>
+<script src="assets/astro.js?v=20261217r"></script>
+<script src="assets/panchang.js?v=20261217w"></script>
+<script src="assets/moon.js?v=20261218e"></script>
+<script src="assets/location.js?v=20261217p"></script>
+<script src="assets/tyohar.js?v=20261217p"></script>
+<script src="assets/share.js?v=20261218c"></script>
+<script src="assets/voice.js?v=20261217w"></script>
+<script src="assets/ui.js?v=20261218g"></script>
+</body>
+</html>
