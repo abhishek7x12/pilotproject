@@ -32,8 +32,8 @@
 <meta name="apple-mobile-web-app-title" content="Panchang">
 <link rel="preload" href="assets/fonts/hind-devanagari-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts.css?v=20261217p">
-<link rel="stylesheet" href="assets/base.css?v=20261217w">
-<link rel="stylesheet" href="assets/pages.css?v=20261218e">
+<link rel="stylesheet" href="assets/base.css?v=20261219d">
+<link rel="stylesheet" href="assets/pages.css?v=20261221f">
 <script>try{var n=navigator;if((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))document.documentElement.classList.add('lite');}catch(e){}</script>
 </head>
 <body>
@@ -53,7 +53,7 @@
     </button>
     <button type="button" class="header-icon-btn header-settings-btn" id="header-settings-btn" onclick="toggleSettings()" aria-label="मेनू" aria-haspopup="true" aria-expanded="false" aria-controls="settings-menu">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-    </button>
+    <span class="sp-lv-dot" id="sp-lv-dot" hidden aria-hidden="true"></span></button>
     <div class="settings-menu" id="settings-menu">
       <button type="button" class="settings-item settings-profile" id="settings-profile" onclick="openProfilePage()">
         <span class="header-avatar" id="header-avatar" aria-hidden="true">
@@ -66,6 +66,7 @@
         <span class="settings-profile-text">
           <span class="settings-profile-name" id="settings-profile-name">प्रोफ़ाइल जोड़ें</span>
           <span class="settings-profile-sub" id="settings-profile-sub">नाम, फ़ोटो और जन्म विवरण</span>
+          <span class="sp-lv-new" id="sp-lv-new" hidden></span>
         </span>
       </button>
       <button type="button" class="settings-item settings-install" id="settings-install" onclick="closeSettings();spInstallApp()" hidden>
@@ -273,7 +274,7 @@
             <button type="button" class="pch-sunmoon-tile pch-sunmoon-tile--moon" onclick="showMoonFull()" aria-describedby="pch-moonrise-summary">
               <svg class="pch-sunmoon-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               <div class="pch-sunmoon-icon pch-sunmoon-icon--moonphase"><span class="pch-moon-emoji" id="pch-moon-emoji" role="img" aria-label="चंद्रमा">🌙</span></div>
-              <div class="pch-sunmoon-label">चंद्र दर्शन</div>
+              <div class="pch-sunmoon-label">चंद्रोदय</div>
               <div class="pch-sunmoon-time" id="pch-moonrise-summary"></div>
             </button>
           </div>
@@ -744,20 +745,56 @@
         <button type="button" class="pp-cam" id="pp-cam" aria-label="फ़ोटो जोड़ें" onclick="document.getElementById('profile-photo-input').click()"><svg class="pp-cam-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10.5H4z"/><circle cx="12" cy="13.5" r="3.4"/></svg><svg class="pp-cam-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
       </div>
       <div class="pp-name" id="pp-hero-name">आपका नाम</div>
+      <div class="pp-hero-sub" id="pp-hero-sub"></div>
       <input type="file" id="profile-photo-input" accept="image/*" style="display:none;" onchange="profileOnPhotoSelected(event)">
     </div>
 
     <div class="pp-body">
-      <div class="pp-card pp-progress-card">
+      <div class="pp-card pp-progress-card" id="pp-progress-card">
         <div class="pp-prog-head">
           <div>
             <div class="pp-prog-title">प्रोफ़ाइल पूरी करें</div>
             <div class="pp-hint" id="pp-progress-hint"></div>
           </div>
-          <div class="pp-prog-pct" id="pp-progress-val">0%</div>
+          <div class="pp-prog-pct" id="pp-progress-val"></div>
         </div>
-        <div class="pp-segs" role="progressbar" aria-label="प्रोफ़ाइल कितनी पूरी है" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pp-progress-bar"><i style="flex-grow:25" data-k="d"></i><i style="flex-grow:20" data-k="t"></i><i style="flex-grow:15" data-k="p"></i><i style="flex-grow:15" data-k="n"></i><i style="flex-grow:15" data-k="g"></i><i style="flex-grow:10" data-k="f"></i></div>
-        <div class="pp-seg-labels" aria-hidden="true"><span style="flex-grow:25">तिथि</span><span style="flex-grow:20">समय</span><span style="flex-grow:15">स्थान</span><span style="flex-grow:15">नाम</span><span style="flex-grow:15">लिंग</span><span style="flex-grow:10">फ़ोटो</span></div>
+        <div class="pp-bar pp-prog-bar" role="progressbar" aria-label="प्रोफ़ाइल कितनी पूरी है" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pp-progress-bar"><i id="pp-progress-fill"></i></div>
+      </div>
+
+      <div class="pp-derived pp-derived-top" id="pp-derived" hidden>
+            <div class="pp-tile"><span class="pp-glyph" id="pp-rashi-glyph" aria-hidden="true"></span><span class="pp-tk">जन्म राशि</span><b id="pp-rashi"></b></div>
+            <div class="pp-tile pp-tile-b"><span class="pp-glyph" aria-hidden="true">✦</span><span class="pp-tk">जन्म नक्षत्र</span><b id="pp-nak"></b></div>
+          </div>
+
+      <div class="pp-sec-title">मेरा पंचांग स्कोर <span class="sp-sc-best" id="sp-sc-best">शेयर रिकॉर्ड: 0 दिन</span></div>
+      <div class="pp-card sp-sc-card" id="sp-sc-card">
+        <div class="sp-sc-top">
+          <div><b class="sp-sc-big" id="sp-sc-points">0</b><span class="sp-sc-unit">कुल अंक</span></div>
+          <div class="sp-sc-lvlname" id="sp-sc-lvl">—</div>
+        </div>
+        <div class="sp-sc-todaybox">
+          <div class="sp-sc-row"><span>आज</span><b id="sp-sc-today-val">0 / 35</b></div>
+          <div class="pp-bar sp-sc-tbar" aria-hidden="true"><i id="sp-sc-today-fill"></i></div>
+          <div class="sp-sc-parts">
+            <span class="sp-sc-part" id="sp-sc-part-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>सुबह</span>
+            <span class="sp-sc-part" id="sp-sc-part-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>दिन</span>
+            <span class="sp-sc-part" id="sp-sc-part-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>शाम</span>
+            <span class="sp-sc-part sp-sc-part-s" id="sp-sc-part-s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>शेयर</span>
+          </div>
+        </div>
+        <div class="sp-sc-stats">
+          <div class="sp-sc-stat sp-sc-a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 6 6.5 6 11a6 6 0 0 1-12 0c0-2.5 1.2-4.5 3-6 .3 2 1.2 3 2.4 3.4C11 9 11 6 12 3z"/></svg><b id="sp-sc-streak">0</b><span>शेयर लगातार</span></div>
+          <div class="sp-sc-stat sp-sc-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><b id="sp-sc-active">0</b><span>सक्रिय दिन</span></div>
+          <div class="sp-sc-stat sp-sc-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="13" height="16" rx="2"/><path d="M8 21h11a1 1 0 0 0 1-1V7"/><path d="M8 8h5M8 12h5"/></svg><b id="sp-sc-pages">0/7</b><span>देखे पेज</span></div>
+        </div>
+        <div class="sp-sc-lvlrow"><span>अगला स्तर</span><span id="sp-sc-count"></span></div>
+        <div class="pp-bar sp-sc-bar" id="sp-sc-bar" role="progressbar" aria-label="अगले स्तर तक" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="sp-sc-fill"></i></div>
+        <div class="pp-hint" id="sp-sc-next"></div>
+        <div class="sp-sc-head"><span>पिछले 30 दिन</span><span class="sp-sc-key">कम <i class="sp-sc-day lv1"></i><i class="sp-sc-day lv2"></i><i class="sp-sc-day lv3"></i> ज़्यादा</span></div>
+        <div class="sp-sc-days" id="sp-sc-days" role="img" aria-label="पिछले 30 दिन"></div>
+        <div class="sp-sc-grace" id="sp-sc-grace"></div>
+        <div class="sp-sc-levels" id="sp-sc-levels"></div>
+        <div class="sp-sc-foot">WhatsApp शेयर पर रोज़ +20 (7 और 21 दिन लगातार पर बोनस)। ऐप को सुबह, दिन और शाम देखने, अलग-अलग पेज खोलने और इस्तेमाल करने पर भी रोज़ 15 तक अंक।</div>
       </div>
 
       <div class="pp-sec-title">व्यक्तिगत</div>
@@ -787,10 +824,6 @@
           <button type="button" class="pp-row" onclick="openBirthSheet('profile')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span class="pp-rt"><span class="pp-k">जन्म तिथि</span><span class="pp-v" id="pp-bdate">—</span></span><span class="pp-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
           <button type="button" class="pp-row" onclick="openBirthSheet('profile')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span class="pp-rt"><span class="pp-k">जन्म समय</span><span class="pp-v" id="pp-btime">—</span></span><span class="pp-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
           <button type="button" class="pp-row" onclick="openBirthSheet('profile')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span><span class="pp-rt"><span class="pp-k">जन्म स्थान</span><span class="pp-v" id="pp-bplace">—</span></span><span class="pp-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-          <div class="pp-derived" id="pp-derived" hidden>
-            <div class="pp-tile"><span class="pp-glyph" id="pp-rashi-glyph" aria-hidden="true"></span><span class="pp-tk">जन्म राशि</span><b id="pp-rashi"></b></div>
-            <div class="pp-tile pp-tile-b"><span class="pp-glyph" aria-hidden="true">✦</span><span class="pp-tk">जन्म नक्षत्र</span><b id="pp-nak"></b></div>
-          </div>
         </div>
       </div>
 
@@ -895,7 +928,7 @@
         <div class="about-card credits-card" lang="hi">
           <p>इस एप्लिकेशन में दिया गया पंचांग मात्र अनुमान है, जिसकी सटीकता आपकी वर्तमान GPS location और वर्तमान समय पर निर्भर करती है। किसी भी महत्त्वपूर्ण उपयोग से पहले कृपया किसी प्रामाणिक पंडित/ज्योतिषी से परामर्श अवश्य करें।</p>
           <p>व्रत-त्योहार एवं सार्वजनिक अवकाश की सूचियाँ सामान्यतः सटीक हैं और विभिन्न पोर्टलों से संकलित की गई हैं, इसलिए कृपया किसी प्रकार की निर्भरता या उपयोग से पूर्व आधिकारिक व अद्यतन सूचना से पुष्टि अवश्य करें।</p>
-          <p>चंद्र दर्शन पेज पर "चाँद दिखने का समय" पहाड़ों, प्रदूषण, नमी व सूरज की रोशनी के अनुमानित डेटा से निकाला गया अनुमान है, जिसमें लगभग 5–10 मिनट का अंतर हो सकता है। बादल होने पर चाँद ढका भी रह सकता है।</p>
+          <p>चंद्र दर्शन पेज पर "चंद्र दर्शन" का समय पहाड़ों, प्रदूषण, नमी व सूरज की रोशनी के अनुमानित डेटा से निकाली गई अनुमानित समय-सीमा है। आसमान साफ़ हो तो चाँद आम तौर पर इसी सीमा के बीच दिखता है, पर बादल होने पर ढका भी रह सकता है।</p>
         </div>
       </div>
       <div class="about-section" id="about-credits">
@@ -1008,11 +1041,32 @@
     </div>
   </div>
 
+  <div id="sp-rw" class="sp-rw" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="sp-rw-title" onclick="if(event.target===this)spScoreHideReward()" lang="hi">
+    <div class="sp-rw-petals" id="sp-rw-petals" aria-hidden="true"></div>
+    <div class="sp-rw-card" onclick="spScoreHold()">
+      <svg class="sp-rw-diya" viewBox="0 0 120 112" role="img" aria-label="जलता हुआ दीया"><circle class="sp-rw-glow" cx="60" cy="40" r="38" fill="#FFE7C2"/><g class="sp-rw-flame"><path d="M60 14c10 14 14 24 14 32a14 14 0 0 1-28 0c0-8 4-18 14-32z" fill="#FF9A2E"/><path d="M60 30c5 8 7 13 7 17a7 7 0 0 1-14 0c0-4 2-9 7-17z" fill="#FFE08A"/></g><path d="M14 66h92c-4 22-22 34-46 34S18 88 14 66z" fill="#C7612A"/><path d="M14 66h92c-1 5-3 9-5 12H19c-2-3-4-7-5-12z" fill="#E07A3C"/><rect x="56" y="58" width="8" height="10" rx="3" fill="#6B3A1E"/></svg>
+      <div class="sp-rw-pts" id="sp-rw-pts" aria-live="polite">+10 अंक</div>
+      <div class="sp-rw-title" id="sp-rw-title">धन्यवाद! आज का पंचांग शेयर हुआ</div>
+      <div class="sp-rw-bonus" id="sp-rw-bonus" hidden></div>
+      <div class="sp-rw-streak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 6 6.5 6 11a6 6 0 0 1-12 0c0-2.5 1.2-4.5 3-6 .3 2 1.2 3 2.4 3.4C11 9 11 6 12 3z"/></svg><span id="sp-rw-streak">1 दिन लगातार</span></div>
+      <div class="sp-rw-grace" id="sp-rw-grace" hidden></div>
+      <div class="sp-rw-today" id="sp-rw-today"></div>
+      <div class="sp-rw-lvlbox">
+        <div class="sp-rw-lvlrow"><span>स्तर: <b id="sp-rw-lvl">—</b></span><span id="sp-rw-next"></span></div>
+        <div class="sp-rw-bar" aria-hidden="true"><i id="sp-rw-fill"></i></div>
+      </div>
+      <div class="sp-rw-btns">
+        <button type="button" class="sp-rw-btn sp-rw-btn-soft" onclick="spScoreOpenFromReward()">स्कोर देखें</button>
+        <button type="button" class="sp-rw-btn" id="sp-rw-ok" onclick="spScoreHideReward()">ठीक है</button>
+      </div>
+    </div>
+  </div>
+
   <div id="sp-share-modal" class="sp-share-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="sp-sh-title" onclick="if(event.target===this)spShareClose()" lang="hi">
     <div class="sp-sh-sheet">
       <div class="sp-sh-grab" aria-hidden="true"></div>
       <div class="sp-sh-title" id="sp-sh-title">आज का पंचांग शेयर करें</div>
-      <div class="sp-sh-sub">शेयर हमेशा आज के सूर्योदय और आपकी वर्तमान लोकेशन से बनता है</div>
+      <div class="sp-sh-sub">शेयर हमेशा आज का, अभी के समय और आपकी वर्तमान लोकेशन से बनता है</div>
       <div class="sp-sh-card">
         <img class="sp-sh-thumb" id="sp-sh-thumb" alt="शेयर होने वाली इमेज" hidden>
         <div class="sp-sh-card-txt">
@@ -1036,6 +1090,7 @@
         </label>
         <div class="sp-sh-gps-err" id="sp-sh-gps-err" role="alert" hidden></div>
       </div>
+      <div class="sp-sh-ios-hint" id="sp-sh-ios-hint" hidden>WhatsApp पर फ़ोटो के नीचे टेक्स्ट बॉक्स में पंचांग का मैसेज पेस्ट करें, फिर शेयर का बटन दबाएं।</div>
       <button type="button" class="sp-wa-btn sp-sh-share" id="sp-sh-share" onclick="spShareSend()" disabled>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
         <span>WhatsApp पर शेयर करें</span>
@@ -1132,14 +1187,16 @@
 
 <script src="assets/art.js?v=20261217p"></script>
 <script src="assets/data-holidays.js?v=20261217p"></script>
-<script src="assets/data-festivals.js?v=20261217v"></script>
-<script src="assets/astro.js?v=20261217r"></script>
-<script src="assets/panchang.js?v=20261217w"></script>
-<script src="assets/moon.js?v=20261218e"></script>
-<script src="assets/location.js?v=20261217p"></script>
-<script src="assets/tyohar.js?v=20261217p"></script>
-<script src="assets/share.js?v=20261218c"></script>
-<script src="assets/voice.js?v=20261217w"></script>
-<script src="assets/ui.js?v=20261218g"></script>
+<script src="assets/data-festivals.js?v=20261218a"></script>
+<script src="assets/astro.js?v=20261218b"></script>
+<script src="assets/panchang.js?v=20261218b"></script>
+<script src="assets/moon.js?v=20261221c"></script>
+<script src="assets/location.js?v=20261221a"></script>
+<script src="assets/tyohar.js?v=20261218b"></script>
+<script src="assets/share.js?v=20261221b"></script>
+<script src="assets/score.js?v=20261221b"></script>
+<script src="assets/voice.js?v=20261218a"></script>
+<script src="assets/ui.js?v=20261221a"></script>
+<script src="assets/engage.js?v=20261221a"></script>
 </body>
 </html>
