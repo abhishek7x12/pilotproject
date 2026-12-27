@@ -1,9 +1,10 @@
 /* Simple Panchang — service worker
  * सिर्फ़ ऐप की अपनी फ़ाइलें (HTML, CSS, JS, फ़ॉन्ट, तस्वीरें) cache होती हैं।
  * बाहरी API (मौसम, जियोकोडिंग आदि) को यह छूता ही नहीं, इसलिए वह डेटा कभी cache नहीं होता।
+ * ऐप पहले फ़ोन में सेव कॉपी से खुलती है; नया वर्ज़न पीछे से आता है और अगली बार खोलने पर दिखता है।
  * नया वर्ज़न: index.html में ?v= बदलें; बड़ा बदलाव हो तो नीचे SW_VERSION भी बदलें।
  */
-const SW_VERSION = '2026-12-20a';
+const SW_VERSION = '2026-12-27f';
 const CACHE = 'sp-app-' + SW_VERSION;
 const NAV_TIMEOUT_MS = 4000;
 
@@ -87,24 +88,55 @@ async function putAndPrune(cache, req, res) {
   }));
 }
 
-// HTML: पहले इंटरनेट (ताकि नया वर्ज़न तुरंत मिले), न मिले तो cache
-async function handleNavigate(req) {
-  const cache = await caches.open(CACHE);
-  const indexUrl = scopeUrl('./');
+// नया वर्ज़न पीछे से लाना: पहले उसकी सारी फ़ाइलें, सबसे आख़िर में index.html,
+// ताकि अगली बार ऐप आधी नई, आधी पुरानी न खुले। कोई फ़ाइल न मिले तो पुराना वर्ज़न ही रहता है।
+async function refreshApp(cache, indexUrl) {
+  const res = await fetch(indexUrl, { cache: 'no-cache' });
+  if (!res.ok || res.type !== 'basic' || res.redirected) return;
+  const html = await res.clone().text();
+  const old = await cache.match(indexUrl);
+  const refs = localRefs(html, indexUrl);
+  refs.delete(indexUrl);
+  if (old && await old.text() === html) {
+    // वर्ज़न वही है: अब पिछले वर्ज़न की बची ?v= फ़ाइलें हटाना सुरक्षित है
+    const live = new Map();
+    refs.forEach(function (u) { const x = new URL(u); live.set(x.pathname, x.search); });
+    const keys = await cache.keys();
+    await Promise.all(keys.map(function (k) {
+      const u = new URL(k.url);
+      return live.has(u.pathname) && live.get(u.pathname) !== u.search ? cache.delete(k) : null;
+    }));
+    return;
+  }
+  if (!/<html/i.test(html) || !/assets\/ui\.js/.test(html)) return; // Wi-Fi लॉगिन जैसा कोई और पेज सेव न हो
+  await Promise.all(Array.from(refs).map(async function (u) {
+    if (await cache.match(u)) return;
+    const r = await fetch(u, { cache: 'no-cache' });
+    if (!r.ok) throw new Error('refresh ' + r.status);
+    await cache.put(u, r);
+  }));
+  await cache.put(indexUrl, res);
+}
+
+// HTML: ऐप का पेज सीधे cache से (इंटरनेट का इंतज़ार नहीं), साथ में पीछे से नया वर्ज़न।
+// cache में न हो या कोई और पेज हो तो पहले इंटरनेट।
+async function handleNavigate(e) {
+  const req = e.request, cache = await caches.open(CACHE), indexUrl = scopeUrl('./');
+  const p = new URL(req.url).pathname, root = new URL(indexUrl).pathname;
+  const isApp = p === root || p === root + 'index.html';
+  const hit = isApp ? await cache.match(indexUrl) : null;
+  if (hit) return hit;
   try {
     const res = await Promise.race([
       fetch(req),
       new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, NAV_TIMEOUT_MS); })
     ]);
-    if (res && res.ok && res.type === 'basic') {
-      const p = new URL(req.url).pathname;
-      if (p === new URL(indexUrl).pathname || /\/index\.html$/.test(p)) cache.put(indexUrl, res.clone());
-    }
+    if (isApp && res && res.ok && res.type === 'basic') cache.put(indexUrl, res.clone());
     return res;
-  } catch (e) {
-    const hit = await cache.match(req, { ignoreSearch: true }) || await cache.match(indexUrl);
-    if (hit) return hit;
-    throw e;
+  } catch (err) {
+    const any = await cache.match(req, { ignoreSearch: true }) || await cache.match(indexUrl);
+    if (any) return any;
+    throw err;
   }
 }
 
@@ -123,6 +155,12 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   if (!sameOrigin(req.url)) return;            // बाहरी API: बिना छुए सीधे इंटरनेट
   if (new URL(req.url).pathname.endsWith('/sw.js')) return;
-  if (req.mode === 'navigate') { e.respondWith(handleNavigate(req)); return; }
+  if (req.mode === 'navigate') {
+    const page = handleNavigate(e);
+    e.respondWith(page);
+    e.waitUntil(page.then(function () { return caches.open(CACHE); })
+      .then(function (c) { return refreshApp(c, scopeUrl('./')); }).catch(function () { }));
+    return;
+  }
   e.respondWith(handleAsset(req));
 });
